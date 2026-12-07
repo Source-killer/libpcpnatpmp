@@ -293,6 +293,13 @@ int main(void) {
                 // external address request: answer at once with 9.9.9.9
                 scripted_answer_announce(server, &client, 0, 9);
             } else if (got >= 12) {
+                if (!has_pending && answered &&
+                    memcmp(pending + 8, req + 4, 2) == 0) {
+                    // a retransmission that crossed its answer: the mapping
+                    // exists, and gets the same answer (RFC 6886 section 3.3)
+                    scripted_server_send(server, pending, 16, &client);
+                    continue;
+                }
                 if (has_pending &&
                     memcmp(pending + 8, req + 4, 2) != 0) { // another port
                     overlaps++;
